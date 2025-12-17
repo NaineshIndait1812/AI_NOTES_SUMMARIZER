@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional AI Text Summarizer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #eef2f7;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 1.2rem;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            line-height: 1.6;
+            background: #fafbfc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        textarea::placeholder {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .controls {
+            margin: 2rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 2px solid #e1e8ed;
+            font-size: 1rem;
+            cursor: pointer;
+            background: #fafbfc;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border: none;
+            color: white;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            min-width: 180px;
+        }
+
+        button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover:before {
+            left: 100%;
+        }
+
+        button:disabled {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .loading {
+            margin: 1rem 0;
+            text-align: center;
+            color: #3498db;
+            font-weight: 600;
+            display: none;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-title i {
+            margin-right: 0.5rem;
+            color: #3498db;
+        }
+
+        .result-content {
+            color: #34495e;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .keywords-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .keyword-tag {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .sentiment-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .sentiment-positive {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .sentiment-negative {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .sentiment-neutral {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #dc3545;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #e8f4f8;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem 2rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            button {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 1rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> AI Text Summarizer</h1>
+            <p class="subtitle">Transform lengthy content into concise, meaningful summaries</p>
+        </div>
+
+        <div class="input-section">
+            <div class="form-group">
+                <label for="inputText" class="form-label">
+                    <i class="fas fa-file-text"></i> Input Text
+                </label>
+                <textarea 
+                    id="inputText" 
+                    placeholder="Paste your article, document, or any text you'd like to summarize here. The more detailed your input, the better the AI can understand and summarize your content..."
+                    maxlength="10000"
+                ></textarea>
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-number" id="charCount">0</span>
+                        <span class="stat-label">Characters</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="wordCount">0</span>
+                        <span class="stat-label">Words</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="readTime">0</span>
+                        <span class="stat-label">Min Read</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="mode">
+                    <i class="fas fa-sliders-h"></i> Summary Length
+                </label>
+                <select id="mode">
+                    <option value="short">Short - Quick overview</option>
+                    <option value="medium" selected>Medium - Balanced detail</option>
+                    <option value="detailed">Detailed - Comprehensive</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="engine">
+                    <i class="fas fa-cogs"></i> AI Engine
+                </label>
+                <select id="engine">
+                    <option value="huggingface" selected>Hugging Face - Fast</option>
+                    <option value="gemini">Gemini - Advanced</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button id="summarizeBtn" onclick="summarize()">
+                <i class="fas fa-magic"></i> Generate Summary
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner"></i>
+            <span id="loadingText">Processing your text...</span>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="result-card" id="summaryCard">
+                <div class="result-title">
+                    <i class="fas fa-file-alt"></i>
+                    Summary
+                </div>
+                <div class="result-content" id="summaryContent"></div>
+            </div>
+
+            <div class="result-card" id="keywordsCard">
+                <div class="result-title">
+                    <i class="fas fa-tags"></i>
+                    Key Topics
+                </div>
+                <div class="result-content">
+                    <div class="keywords-list" id="keywordsList"></div>
+                </div>
+            </div>
+
+            <div class="result-card" id="sentimentCard">
+                <div class="result-title">
+                    <i class="fas fa-heart"></i>
+                    Sentiment Analysis
+                </div>
+                <div class="result-content" id="sentimentContent"></div>
+            </div>
+
+            <div class="result-card" id="engineCard">
+                <div class="result-title">
+                    <i class="fas fa-microchip"></i>
+                    Processing Details
+                </div>
+                <div class="result-content" id="engineContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Text statistics tracking
+        const inputText = document.getElementById('inputText');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const readTime = document.getElementById('readTime');
+
+        inputText.addEventListener('input', updateStats);
+
+        function updateStats() {
+            const text = inputText.value;
+            const chars = text.length;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const readTimeMin = Math.ceil(words / 200); // Assuming 200 words per minute
+
+            charCount.textContent = chars.toLocaleString();
+            wordCount.textContent = words.toLocaleString();
+            readTime.textContent = readTimeMin;
+        }
+
+        let isProcessing = false;
+
+        async function summarize() {
+            const text = document.getElementById("inputText").value.trim();
+            const mode = document.getElementById("mode").value;
+            const engine = document.getElementById("engine").value;
+            
+            // Validation
+            if (!text) {
+                showError("Please enter some text to summarize.");
+                return;
+            }
+
+            if (text.length < 50) {
+                showError("Please provide at least 50 characters for a meaningful summary.");
+                return;
+            }
+
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            showLoading(true);
+            hideError();
+            hideResults();
+            
+            const button = document.getElementById('summarizeBtn');
+            button.disabled = true;
+
+            try {
+                // Simulate API call with timeout for demo
+                const response = await fetch("/summarize", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({text, mode, engine})
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayResults(data);
+
+            } catch (err) {
+                console.error('Summarization error:', err);
+                
+                // For demo purposes, show sample results if API is not available
+                if (err.message.includes('fetch') || err.message.includes('Failed to fetch')) {
+                    showDemoResults(text, mode, engine);
+                } else {
+                    showError(`Failed to process your text: ${err.message}`);
+                }
+            } finally {
+                showLoading(false);
+                button.disabled = false;
+                isProcessing = false;
+            }
+        }
+
+        function showDemoResults(text, mode, engine) {
+            const words = text.trim().split(/\s+/);
+            const summaryLength = mode === 'short' ? 2 : mode === 'medium' ? 3 : 5;
+            
+            const demoData = {
+                summary: `This is a ${mode} demonstration summary of your ${words.length}-word text. The AI would analyze your content and provide meaningful insights based on the selected parameters. This summary captures the main themes and key points from your input text.`.substring(0, summaryLength * 50),
+                keywords: ['artificial intelligence', 'text analysis', 'summarization', 'natural language', 'machine learning'],
+                sentiment: {
+                    label: 'POSITIVE',
+                    score: 0.75
+                },
+                engine: engine,
+                processingTime: '2.3s',
+                wordsReduced: Math.floor(words.length * 0.7)
+            };
+            
+            displayResults(demoData);
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const summaryContent = document.getElementById('summaryContent');
+            const keywordsList = document.getElementById('keywordsList');
+            const sentimentContent = document.getElementById('sentimentContent');
+            const engineContent = document.getElementById('engineContent');
+
+            // Display summary
+            summaryContent.textContent = data.summary || 'No summary generated.';
+
+            // Display keywords
+            keywordsList.innerHTML = '';
+            if (data.keywords && data.keywords.length > 0) {
+                data.keywords.forEach(keyword => {
+                    const tag = document.createElement('span');
+                    tag.className = 'keyword-tag';
+                    tag.textContent = keyword;
+                    keywordsList.appendChild(tag);
+                });
+            } else {
+                keywordsList.innerHTML = '<span style="color: #95a5a6;">No keywords extracted</span>';
+            }
+
+            // Display sentiment
+            if (data.sentiment) {
+                const sentimentClass = `sentiment-${data.sentiment.label.toLowerCase()}`;
+                const sentimentIcon = data.sentiment.label === 'POSITIVE' ? 'fa-smile' : 
+                                    data.sentiment.label === 'NEGATIVE' ? 'fa-frown' : 'fa-meh';
+                
+                sentimentContent.innerHTML = `
+                    <div class="sentiment-indicator ${sentimentClass}">
+                        <i class="fas ${sentimentIcon}"></i>
+                        ${data.sentiment.label} (${(data.sentiment.score * 100).toFixed(0)}% confidence)
+                    </div>
+                `;
+            } else {
+                sentimentContent.innerHTML = '<span style="color: #95a5a6;">Sentiment analysis not available</span>';
+            }
+
+            // Display engine info
+            engineContent.innerHTML = `
+                <div><strong>Engine:</strong> ${data.engine || 'Unknown'}</div>
+                <div><strong>Processing Time:</strong> ${data.processingTime || 'N/A'}</div>
+                <div><strong>Compression:</strong> ${data.wordsReduced ? `${data.wordsReduced} words reduced` : 'N/A'}</div>
+            `;
+
+            showResults();
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            const loadingTexts = [
+                'Analyzing your content...',
+                'Extracting key insights...',
+                'Generating summary...',
+                'Processing sentiment...',
+                'Finalizing results...'
+            ];
+            
+            if (show) {
+                loading.style.display = 'block';
+                let textIndex = 0;
+                const loadingInterval = setInterval(() => {
+                    if (loading.style.display === 'none') {
+                        clearInterval(loadingInterval);
+                        return;
+                    }
+                    document.getElementById('loadingText').textContent = loadingTexts[textIndex % loadingTexts.length];
+                    textIndex++;
+                }, 1500);
+                loading.dataset.interval = loadingInterval;
+            } else {
+                loading.style.display = 'none';
+                if (loading.dataset.interval) {
+                    clearInterval(loading.dataset.interval);
+                }
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function showResults() {
+            document.getElementById('results').style.display = 'block';
+            // Smooth scroll to results
+            document.getElementById('results').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        function hideResults() {
+            document.getElementById('results').style.display = 'none';
+        }
+
+        // Initialize stats on page load
+        updateStats();
+
+        // Add keyboard shortcut for summarization
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (!isProcessing) {
+                    summarize();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

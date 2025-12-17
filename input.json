@@ -1,0 +1,14 @@
+{
+  "text": "The Renaissance was a fervent period of European cultural, artistic, political, and economic rebirth following the Middle Ages. It promoted classical learning and marked significant progress in art, science, and exploration.",
+  "mode": "medium",
+  "engine": "gemini",
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          { "text": "Summarize this text concisely:\nYOUR_TEXT_HERE" }
+        ]
+      }
+    }
+  ]
+}
